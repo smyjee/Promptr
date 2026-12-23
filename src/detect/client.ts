@@ -5,56 +5,20 @@
  *   (stale results are discarded by id).
  * - Hard timeout: if the worker doesn't answer in HARD_TIMEOUT_MS it is
  *   terminated and recreated, so a pathological input can never freeze the tab.
- * - The worker script URL goes through a Trusted Types policy that only
- *   accepts our own same-origin script (CSP: require-trusted-types-for 'script').
+ * - The worker script URL goes through the app's Trusted Types policy
+ *   (src/trusted-types.ts), which only accepts our own same-origin scripts.
  */
 import workerUrl from "./worker.ts?worker&url";
+import { trustedScriptUrl } from "../trusted-types";
 import type { WireOptions, WorkerRequest, WorkerResponse } from "./protocol";
 
 export const HARD_TIMEOUT_MS = 15_000;
-export const TT_POLICY_NAME = "promptr-worker";
-
-interface TrustedTypePolicyLike {
-  createScriptURL(input: string): unknown;
-}
-interface TrustedTypesLike {
-  createPolicy(name: string, rules: { createScriptURL: (input: string) => string }): TrustedTypePolicyLike;
-}
-
-let policy: TrustedTypePolicyLike | null | undefined;
-
-/** Only our own bundled worker may be loaded: same origin, under /assets/ (or Vite's /src/ in dev). */
-export function isAllowedWorkerUrl(input: string, origin: string, dev: boolean): boolean {
-  let u: URL;
-  try {
-    u = new URL(input, origin);
-  } catch {
-    return false;
-  }
-  if (u.origin !== origin || u.username || u.password) return false;
-  if (/^\/assets\/[A-Za-z0-9._-]{1,120}\.js$/.test(u.pathname) && !u.search) return true;
-  return dev && u.pathname.startsWith("/src/detect/worker.ts");
-}
-
-export function workerScriptUrl(): string | unknown {
-  const tt = (globalThis as { trustedTypes?: TrustedTypesLike }).trustedTypes;
-  if (!tt) return workerUrl;
-  if (policy === undefined) {
-    policy = tt.createPolicy(TT_POLICY_NAME, {
-      createScriptURL: (input) => {
-        if (!isAllowedWorkerUrl(input, location.origin, import.meta.env.DEV)) throw new TypeError("Blocked script URL");
-        return input;
-      },
-    });
-  }
-  return policy!.createScriptURL(workerUrl);
-}
 
 export type ScanOutcome = WorkerResponse extends infer R ? (R extends { id: number } ? Omit<R, "id"> : never) : never;
 
 export type WorkerFactory = () => Worker;
 
-const defaultFactory: WorkerFactory = () => new Worker(workerScriptUrl() as string, { type: "module", name: "detector" });
+const defaultFactory: WorkerFactory = () => new Worker(trustedScriptUrl(workerUrl), { type: "module", name: "detector" });
 
 export class DetectorClient {
   private worker: Worker | null = null;
