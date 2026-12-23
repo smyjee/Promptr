@@ -1,0 +1,6 @@
+curl -X POST https://api.example.com/v1/charges \
+  -H "Authorization: Bearer [[auth-header|{{RANDOM40}}]]" \
+  -H "Content-Type: application/json" \
+  -d '{"amount": 2000, "currency": "gbp"}'
+
+curl -u admin:admin http://localhost:8080/actuator/health

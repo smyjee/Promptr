@@ -1,0 +1,5 @@
+bot.py is crashing on startup:
+
+client.run("[[discord-bot-token|{{DISCORD_BOT}}]]")
+
+discord.errors.LoginFailure: Improper token has been passed.

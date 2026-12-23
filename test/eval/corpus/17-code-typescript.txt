@@ -1,0 +1,7 @@
+import { createClient } from "@supabase/supabase-js";
+
+const SUPABASE_URL = "https://xyzcompany.supabase.co";
+const client = createClient(SUPABASE_URL, process.env.SUPABASE_ANON_KEY!);
+const githubToken = "[[github-fine-grained-pat|{{GITHUB_FG}}]]";
+const colors = { brand: "#006FB9", hover: "#005A96", danger: "#B42318" };
+export const getUserAccountSettingsForTenant = async (id: string) => client.from("settings").select("*").eq("id", id);

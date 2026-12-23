@@ -1,0 +1,9 @@
+{
+  "service": "notifier",
+  "version": "2.14.3",
+  "slack": { "botToken": "[[slack-token|{{SLACK_BOT}}]]", "channel": "#alerts" },
+  "twilio": { "accountSid": "AC00000000000000000000000000000000", "apiKey": "[[twilio-api-key|{{TWILIO_KEY}}]]" },
+  "discord": { "webhook": "[[discord-webhook|{{DISCORD_WEBHOOK}}]]" },
+  "retry": { "max": 5, "backoffMs": 250 },
+  "theme": { "primary": "#006FB9", "accent": "#0096C7" }
+}

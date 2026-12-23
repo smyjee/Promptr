@@ -1,0 +1,11 @@
+From: Sofia Martins <[[email|sofia.martins@mailbox-example.org]]>
+To: [[email|support@acme-example.com]]
+Subject: Refund for order #100045923
+
+Hi team,
+
+Please refund my last order. My card is [[payment-card|5555 5555 5555 4444]] and my phone is [[phone|(202) 555-0187]].
+If easier, send it to my IBAN [[iban|DE89 3704 0044 0532 0130 00]].
+
+Thanks,
+Sofia

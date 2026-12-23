@@ -85,7 +85,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), cfBeacon(beaconToken), headers(Boolean(beaconToken)), serviceWorker()],
     resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
     build: {
-      outDir: "dist",
+      outDir: env.BUILD_OUT_DIR || "dist",
       emptyOutDir: true,
       sourcemap: false,
       // Every asset as a file: inlined data: fonts would be blocked by font-src 'self'.

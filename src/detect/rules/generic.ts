@@ -26,11 +26,11 @@ const SECRET_NAME =
   /(?:^|[_.-])(?:pass|pwd|pw)(?:$|[_.-])|password|passwd|passphrase|secret|api[_-]?key|apikey|token|credential|private[_-]?key|access[_-]?key|auth[_-]?key|signing[_-]?key|encryption[_-]?key|client[_-]?secret|connection[_-]?string|conn[_-]?str/i;
 /** Key names that contain a secret word but are not secrets. */
 const NOT_SECRET_NAME =
-  /(?:max|min|num|count|type|limit|length|len|size|url|uri|endpoint|path|file|dir|expir|expires|ttl|name|_id$|^id$|usage|header|prefix|field|policy|reset|hint|placeholder|label|required|enabled|rotation|format|regex|pattern|kind|mode|version)/i;
+  /(?:max|min|num|count|type|limit|length|len|size|url|uri|endpoint|path|file|dir|expir|expires|ttl|name|_id$|^id$|usage|header|prefix|field|policy|reset|hint|placeholder|label|required|enabled|rotation|format|regex|pattern|kind|mode|version|i[sz]ed$|i[sz]ation$|i[sz]er$)/i;
 
 /** name, optional closing quote, separator, then a quoted or bare value. Exported for the ReDoS test. */
 export const KV_PATTERN =
-  /(?<![A-Za-z0-9_.-])([A-Za-z_][A-Za-z0-9_.-]{1,60})["']?[ \t]{0,5}(?::=|=>|=|:)[ \t]{0,5}(?:(["'`])([^"'`\r\n]{1,300})\2|([^\s"'`,;)}\]]{1,300}))/;
+  /(?<![A-Za-z0-9_.-])([A-Za-z_][A-Za-z0-9_.-]{1,60})["']?[ \t]{0,40}(?::=|=>|=|:)[ \t]{0,5}(?:(["'`])([^"'`\r\n]{1,300})\2|([^\s"'`,;)}\]]{1,300}))/;
 
 /** PEM private-key header. Exported for the ReDoS test. */
 export const PEM_HEADER = /-----BEGIN ((?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP |SSH2 ENCRYPTED )?PRIVATE KEY(?: BLOCK)?)-----/;
@@ -191,7 +191,7 @@ export const entropyRules: Rule[] = [
     category: "secret",
     group: "entropy",
     specificity: "heuristic",
-    pattern: /(?<![A-Za-z0-9+/=_-])[A-Za-z0-9+/_-]{20,500}={0,2}(?![A-Za-z0-9+/=_-])/,
+    pattern: /(?<![A-Za-z0-9+/_-])[A-Za-z0-9+/_-]{20,500}={0,2}(?![A-Za-z0-9+/=_-])/,
     confidence: "low",
     placeholder: "SECRET",
     example: ex.entropyNearKeyword,

@@ -1,0 +1,13 @@
+name: deploy
+on: [push]
+env:
+  NPM_TOKEN: [[npm-token|{{NPM}}]]
+  NODE_VERSION: "20"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone https://ci-bot:[[github-token|{{GITHUB_PAT}}]]@github.com/acme-example/infra.git
+      - run: npm ci && npm test
+      - uses: actions/setup-node@b39b52d1213e96004bfcb1c61a8a6fa8ab84f3e8

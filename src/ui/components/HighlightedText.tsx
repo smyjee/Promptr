@@ -41,7 +41,7 @@ export const HighlightedText = memo(function HighlightedText({ text, findings, r
   });
   if (pos < limit) nodes.push(text.slice(pos, limit));
   return (
-    <div className="preview mono" aria-label="Your text with findings highlighted">
+    <div className="preview mono" role="region" tabIndex={0} aria-label="Your text with findings highlighted">
       {nodes}
       {text.length > limit ? (
         <p className="preview-note">

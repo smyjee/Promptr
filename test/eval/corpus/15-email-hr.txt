@@ -1,0 +1,10 @@
+Subject: Payroll correction for new starter
+
+Hi Payroll,
+
+New starter details for the US entity: SSN [[us-ssn|123-45-6788]], start date 2026-01-05.
+For the UK entity, National Insurance number [[uk-nino|AB 12 34 56 C]].
+Employee ID E-20931, cost centre 4410.
+
+Best,
+HR Ops

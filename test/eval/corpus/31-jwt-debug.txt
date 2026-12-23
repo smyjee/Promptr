@@ -1,0 +1,3 @@
+The access token from the login response is:
+{"access_token":"[[jwt|{{JWT2}}]]","token_type":"Bearer","expires_in":3600}
+Why does the API return 401 with this?

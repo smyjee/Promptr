@@ -254,3 +254,22 @@ describe("experimental rules are opt-in", () => {
     expect(of("Hi Team, thanks", "person-name")).toBeUndefined();
   });
 });
+
+describe("regressions found by the evaluation corpus", () => {
+  it("the password in scheme://user:pass@host is URL credentials, not an email", () => {
+    expect(types("DATABASE_URL=postgres://app:Gx7-kd93-Lmq2@db.internal:5432/app")).toEqual(["url-credentials"]);
+    expect(of("SENTRY_DSN=https://4f1e2d3c4b5a69788796a5b4c3d2e1f0@o12345.ingest.sentry.io/1", "email")).toBeUndefined();
+  });
+  it("key/value with wide alignment before '=' (Terraform style)", () => {
+    expect(of('  password          = "Tf-Var-Secret-881"', "secret-assignment")?.value).toBe("Tf-Var-Secret-881");
+  });
+  it("international phone right after '=' in an env file", () => {
+    expect(of("TWILIO_FROM=+1 202 555 0109", "phone")).toBeDefined();
+  });
+  it("entropy string right after '='", () => {
+    expect(of("session cookie sid=" + filler(ALNUM, 24, 107), "high-entropy-base64", { groups: ["entropy"] })?.confidence).toBe("medium");
+  });
+  it("prose words like 'tokenised:' are not secret names", () => {
+    expect(of("-- card numbers are tokenised: tok_1NxYz2abcDEF", "secret-assignment")).toBeUndefined();
+  });
+});

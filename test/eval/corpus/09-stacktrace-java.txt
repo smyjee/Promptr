@@ -1,0 +1,7 @@
+2026-11-30 14:02:11.873 ERROR [order-api,6f1c2a9b3e7d4c10] c.a.o.PaymentClient - Charge failed for customer [[email|m.okafor@brightlane-logistics.com]]
+java.lang.IllegalStateException: card declined (last4=4242)
+    at com.acme.orders.PaymentClient.charge(PaymentClient.java:211)
+    at com.acme.orders.OrderService.checkout(OrderService.java:88)
+    at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+Caused by: org.postgresql.util.PSQLException: Connection to 10.4.2.17:5432 refused.
+    at org.postgresql.core.v3.ConnectionFactoryImpl.openConnectionImpl(ConnectionFactoryImpl.java:342)

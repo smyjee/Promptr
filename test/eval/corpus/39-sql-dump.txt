@@ -1,0 +1,4 @@
+INSERT INTO customers (id, full_name, email, card_last4, iban) VALUES
+  (1, 'Ana Lima', '[[email|ana.lima@correio-example.br]]', '4242', '[[iban|GB82WEST12345698765432]]'),
+  (2, 'Tom Weiss', '[[email|tom.weiss@post-example.ch]]', '1881', '[[iban|CH9300762011623852957]]');
+-- card numbers are tokenised: tok_1NxYz2abcDEF

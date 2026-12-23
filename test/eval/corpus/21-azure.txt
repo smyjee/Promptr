@@ -1,0 +1,5 @@
+Storage connection string from the portal:
+DefaultEndpointsProtocol=https;AccountName=examplestore;AccountKey=[[azure-storage-key|{{AZURE_KEY}}]];EndpointSuffix=core.windows.net
+
+And a SAS link someone shared:
+https://examplestore.blob.core.windows.net/exports/report.csv?sv=2022-11-02&ss=b&srt=o&sp=r&se=2030-01-01T00:00:00Z&sig=[[azure-sas-token|{{SAS_SIG}}]]
