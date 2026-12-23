@@ -89,9 +89,11 @@ function table(rows: Map<string, Row>, docs: Doc[]): string {
   }
   const th = [...rows.values()].reduce((a, r) => [a[0] + r.tpHigh, a[1] + r.fpHigh], [0, 0]);
   lines.push(`| **all detectors (micro)** | | **${tp}** | **${fp}** | **${fn}** | **${fmt(ratio(tp, tp + fp))}** | **${fmt(ratio(th[0], th[0] + th[1]))}** | **${fmt(ratio(tp, tp + fn))}** |`);
+  // Values are masked in the report: expanded {{TEMPLATES}} must never be written to a committed file.
+  const masked = (e: string) => e.replace(/: "(.*)"$/, (_m, v: string) => `: \`${v.slice(0, 4)}…\` (${JSON.parse(`"${v}"`).length} chars)`);
   const misses = ids.flatMap((id) => {
     const r = rows.get(id)!;
-    return [...r.fpExamples.map((e) => `- FP \`${id}\` ${e}`), ...r.fnExamples.map((e) => `- FN \`${id}\` ${e}`)];
+    return [...r.fpExamples.map((e) => `- FP \`${id}\` ${masked(e)}`), ...r.fnExamples.map((e) => `- FN \`${id}\` ${masked(e)}`)];
   });
   return [
     "# Evaluation: precision and recall per detector",
