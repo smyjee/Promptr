@@ -1,0 +1,11 @@
+package main
+
+import "database/sql"
+
+const dsn = "mysql://reporting:[[url-credentials|w8Hq-2pLz-Vx]]@tcp(db.internal:3306)/reports"
+
+func main() {
+	db, _ := sql.Open("mysql", dsn)
+	defer db.Close()
+	// commit 2f9e4c1d7b8a6e5f3c2b1a0d9e8f7c6b5a4d3e2f
+}

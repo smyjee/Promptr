@@ -1,0 +1,8 @@
+priya  10:42 AM
+hey can someone check why prod deploy failed? here's the token I used: [[github-token|{{GITHUB_PAT2}}]]
+dan  10:44 AM
+ugh you shouldn't paste that here. rotate it. also the build hash was a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0
+priya  10:45 AM
+done. customer on the ticket is [[email|rahul.verma@northwind-traders.co]] , number [[phone|+44 20 7946 0321]]
+dan  10:46 AM
+👍 ship it after the 3pm standup

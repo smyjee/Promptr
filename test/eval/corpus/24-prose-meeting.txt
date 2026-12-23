@@ -1,0 +1,6 @@
+#! customTerms: Project Bluebird
+Meeting notes, 3 December
+
+We agreed to move the launch of [[custom-term|Project Bluebird]] to Q2. Version 4.2.1 ships next week with the new
+billing page. Revenue grew 12.5% quarter over quarter, and churn fell to 2.1%. The board meets on 15/01/2027.
+Action items: finalise pricing (owner: product), review the 2026 roadmap, and book the offsite for 40 people.

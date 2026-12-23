@@ -1,0 +1,2 @@
+My order 4000123412341234 hasn't arrived. The tracking number is 1Z999AA10123456784 and the invoice is INV-2026-000918.
+I paid on 2026-11-28 at 14:05. The delivery slot was 08:00-12:00. Reference: 5551234.

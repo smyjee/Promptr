@@ -1,0 +1,25 @@
+# gitleaks config for this repo. CI runs gitleaks over the full history.
+#
+# Test fixtures never contain real-looking provider tokens: those are built at
+# runtime (src/detect/examples.ts) or written as {{TEMPLATES}} in the eval
+# corpus and expanded in memory (test/eval/corpus.ts). gitleaks' provider rules
+# therefore stay fully active on test files.
+#
+# The only exception is gitleaks' two *heuristic* rules, which fire on the
+# deliberately fake, low-entropy key/value strings our tests need (e.g. negative
+# cases like "client_secret: AbCdEf123456" that Promptr must NOT flag).
+[extend]
+useDefault = true
+
+# Rules with the same id as a default rule are merged into it; these add a path allowlist.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+description = "Fake key/value fixtures in tests and the eval corpus"
+paths = ['(^|/)test/eval/corpus/', '\.test\.tsx?$', '(^|/)e2e/']
+
+[[rules]]
+id = "curl-auth-user"
+[[rules.allowlists]]
+description = "Fake curl credentials in the eval corpus"
+paths = ['(^|/)test/eval/corpus/']

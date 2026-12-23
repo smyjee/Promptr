@@ -1,0 +1,3 @@
+.banner { background: #0096C7 url("data:image/png;base64,{{B64_200}}") no-repeat; color: #FFFFFF; }
+.logo::after { content: ""; border-color: #4AF626 #000 #333 #fafafa; }
+@font-face { font-family: Inter; src: url(/assets/inter-latin-wght-normal-B-_oQOMI.woff2) format("woff2"); }

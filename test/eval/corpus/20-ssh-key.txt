@@ -1,0 +1,6 @@
+Here's the deploy key that's failing, can you see what's wrong?
+
+[[private-key|{{PEM}}]]
+
+And the public key we added to the server:
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGVhbXBsZWtleWV4YW1wbGVrZXlleGFtcGxla2V5 deploy@ci

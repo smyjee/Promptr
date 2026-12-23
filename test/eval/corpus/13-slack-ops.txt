@@ -1,0 +1,5 @@
+#ops-alerts
+[bot] Disk usage 91% on db-02 (10.0.3.12)
+[bot] Cert for api.example.com expires in 14 days
+maria: I'll handle it. Using the admin JWT for the API call: [[jwt|{{JWT}}]]
+maria: fixed, rotated. ticket OPS-4412

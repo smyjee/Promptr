@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/srv/app/billing/worker.py", line 77, in run
+    client = stripe.Client(api_key="[[stripe-key|{{STRIPE_LIVE2}}]]")
+  File "/srv/app/.venv/lib/python3.12/site-packages/stripe/_client.py", line 103, in __init__
+    raise AuthenticationError("Invalid API Key provided")
+stripe.error.AuthenticationError: Invalid API Key provided
+Request req_8xKq2LmN from [[ipv4|81.2.69.142]] at 2026-12-01T09:12:44Z took 1.23s
