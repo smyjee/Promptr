@@ -191,7 +191,7 @@ export function App({ client: injected, events = NO_EVENTS }: Props) {
 
       <footer className="footer">
         <p>
-          {TOOL_NAME} is open source (MIT). No accounts, no cookies, no tracking of what you paste.{" "}
+          {TOOL_NAME} has no accounts, no cookies and no tracking of what you paste.{" "}
           <a href="https://github.com/gitleaks/gitleaks" rel="noreferrer noopener" target="_blank">
             Patterns adapted from gitleaks
           </a>{" "}

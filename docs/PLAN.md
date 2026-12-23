@@ -182,7 +182,7 @@ docs/              PLAN.md, PRD.md, THREAT_MODEL.md, DETECTORS.md, EVAL.md
 - **False negatives:** novel key formats, secrets split across lines, base64-wrapped secrets, names and addresses. Stated plainly in the UI and the README.
 - **ReDoS:** handled by pattern discipline, the harness, the time budget and worker termination. JS has no RE2, so the budget is the backstop.
 - **Performance:** libphonenumber's text scan is the slowest step. It's chunked, and the worker stays responsive.
-- **Licensing:** gitleaks and secretlint are MIT (notices required), detect-secrets is Apache-2.0 (ideas only, credited), TruffleHog AGPL is avoided. Your code: MIT.
+- **Licensing:** gitleaks and secretlint are MIT (notices required), detect-secrets is Apache-2.0 (ideas only, credited), TruffleHog AGPL is avoided. (Later decision: no license for Promptr's own code.)
 - **Trusted Types:** a worker policy is needed (explained above). Firefox and Safari ignore TT, so CSP still covers them.
 - **Decided:**
   - Name: Promptr.

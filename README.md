@@ -95,6 +95,6 @@ docs/           PRD, threat model, detectors, eval, plan
 - Real-world, sanitised additions to the eval corpus; per-detector trend tracking in CI.
 - Shareable team presets for custom terms that stay local (import/export a file).
 
-## Attribution and license
+## Attribution
 
-MIT, see [`LICENSE`](LICENSE). Provider patterns adapted from [gitleaks](https://github.com/gitleaks/gitleaks) (MIT) and cross-checked with [secretlint](https://github.com/secretlint/secretlint) (MIT); entropy and keyword ideas from [detect-secrets](https://github.com/Yelp/detect-secrets) (Apache-2.0); PII validation approach informed by [Presidio](https://github.com/microsoft/presidio) (MIT). Phone parsing by [libphonenumber-js](https://gitlab.com/catamphetamine/libphonenumber-js) (MIT). Fonts: Inter and JetBrains Mono (OFL). TruffleHog (AGPL) was deliberately not used. Full notices: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Provider patterns adapted from [gitleaks](https://github.com/gitleaks/gitleaks) (MIT) and cross-checked with [secretlint](https://github.com/secretlint/secretlint) (MIT); entropy and keyword ideas from [detect-secrets](https://github.com/Yelp/detect-secrets) (Apache-2.0); PII validation approach informed by [Presidio](https://github.com/microsoft/presidio) (MIT). Phone parsing by [libphonenumber-js](https://gitlab.com/catamphetamine/libphonenumber-js) (MIT). Fonts: Inter and JetBrains Mono (OFL). TruffleHog (AGPL) was deliberately not used. Full notices: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

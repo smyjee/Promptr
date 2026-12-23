@@ -1,6 +1,6 @@
 # Third-party notices
 
-Promptr's own code is MIT-licensed (see `LICENSE`). It includes or adapts the following.
+Promptr includes or adapts the following third-party work. Their licenses apply to those parts only; no license is granted for Promptr's own code.
 
 ## Bundled into the app
 
