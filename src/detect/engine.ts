@@ -3,6 +3,8 @@
  * storage or logging. Runs inside a Web Worker in the app (see worker.ts),
  * and directly in unit tests.
  */
+import { utf8Bytes } from "./bytes";
+import { MAX_CUSTOM_TERMS, MAX_TERM_LENGTH } from "./limits";
 import { escapeRegExp } from "./escape";
 import { resolveOverlaps, type Ranked } from "./overlap";
 import { allRules, CUSTOM_RULE_ID } from "./registry";
@@ -22,8 +24,7 @@ export const KEYWORD_WINDOW = 40;
 export const DEFAULT_TIME_BUDGET_MS = 3000;
 /** Upper bound on matches one rule may produce, to bound memory. */
 export const MAX_MATCHES_PER_RULE = 20000;
-export const MAX_CUSTOM_TERMS = 200;
-export const MAX_TERM_LENGTH = 200;
+export { MAX_CUSTOM_TERMS, MAX_TERM_LENGTH };
 
 export class InputTooLargeError extends Error {
   constructor(public readonly bytes: number) {
@@ -32,20 +33,7 @@ export class InputTooLargeError extends Error {
   }
 }
 
-export function utf8Bytes(text: string): number {
-  // Avoids allocating a full encoded copy of a large input.
-  let n = 0;
-  for (let i = 0; i < text.length; i++) {
-    const c = text.charCodeAt(i);
-    if (c < 0x80) n += 1;
-    else if (c < 0x800) n += 2;
-    else if (c >= 0xd800 && c <= 0xdbff) {
-      n += 4;
-      i++;
-    } else n += 3;
-  }
-  return n;
-}
+export { utf8Bytes };
 
 const compiled = new WeakMap<Rule, RegExp>();
 function regexFor(rule: Rule): RegExp {
