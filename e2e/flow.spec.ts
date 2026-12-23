@@ -55,10 +55,17 @@ test("over-limit input shows a clear message and blocks scanning", async ({ page
 });
 
 test("a ~500 KB input scans in the worker without freezing the page", async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto("/");
   const line = "2026-12-01 INFO user jane@acme-corp.co.uk from 8.8.4.4 password=Sup3r-Secret-Pw! card 4242 4242 4242 4242\n";
   const text = line.repeat(Math.floor((495 * 1024) / line.length));
-  await page.getByLabel("Text to check").fill(text);
+  // Like a paste: set the value once and fire one input event. (locator.fill types the
+  // value in a way that takes 25 s+ for 500 KB, which measures Playwright, not the app.)
+  await page.getByLabel("Text to check").evaluate((el, v) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+    setter.call(el, v);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }, text);
   const t0 = Date.now();
   await page.getByRole("button", { name: "Scan", exact: true }).click();
   // The main thread stays responsive while the worker runs.
