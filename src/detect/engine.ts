@@ -3,6 +3,7 @@
  * storage or logging. Runs inside a Web Worker in the app (see worker.ts),
  * and directly in unit tests.
  */
+import { escapeRegExp } from "./escape";
 import { resolveOverlaps, type Ranked } from "./overlap";
 import { allRules, CUSTOM_RULE_ID } from "./registry";
 import {
@@ -62,9 +63,7 @@ function regexFor(rule: Rule): RegExp {
 
 const BUMP: Record<Confidence, Confidence> = { low: "medium", medium: "high", high: "high" };
 
-export function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-}
+export { escapeRegExp };
 
 /** Builds the custom-term rule from the user's terms (literal, case-insensitive, Unicode word boundaries). */
 export function customTermRule(terms: readonly string[]): Rule | null {
