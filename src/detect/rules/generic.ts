@@ -16,6 +16,7 @@ const PLACEHOLDER =
 export function isPlaceholder(v: string): boolean {
   if (PLACEHOLDER.test(v)) return true;
   if (/^(.)\1{0,200}$/.test(v)) return true; // one repeated char
+  if (/^example-secret-\d{1,6}$/.test(v) || /EXAMPLE\d{4}NOTREAL/.test(v)) return true; // Promptr's own fake values
   if (/^(?:process\.env|os\.environ|env\(|getenv|config\.|settings\.|import\.meta\.env|\$\{|\{\{|<%|#\{)/i.test(v)) return true;
   return false;
 }
