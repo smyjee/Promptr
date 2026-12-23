@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DetectorClient, isAllowedWorkerUrl } from "./client";
+import { DetectorClient } from "./client";
+import { isAllowedScriptUrl as isAllowedWorkerUrl } from "../trusted-types";
 import { detect } from "./engine";
 import type { WorkerRequest } from "./protocol";
 
@@ -62,7 +63,10 @@ describe("Trusted Types worker URL check", () => {
     expect(isAllowedWorkerUrl("data:text/javascript,alert(1)", o, false)).toBe(false);
     expect(isAllowedWorkerUrl("javascript:alert(1)", o, false)).toBe(false);
     expect(isAllowedWorkerUrl("/assets/x.js?y=1", o, false)).toBe(false);
-    expect(isAllowedWorkerUrl("/src/detect/worker.ts?worker_file", o, false)).toBe(false);
-    expect(isAllowedWorkerUrl("/src/detect/worker.ts?worker_file", o, true)).toBe(true);
+    expect(isAllowedWorkerUrl("/src/detect/worker.ts", o, false)).toBe(false);
+    expect(isAllowedWorkerUrl("/src/detect/worker.ts", o, true)).toBe(true);
+    expect(isAllowedWorkerUrl("/sw.js", o, false)).toBe(true);
+    expect(isAllowedWorkerUrl("/sw.js?x", o, false)).toBe(false);
+    expect(isAllowedWorkerUrl("//evil.example/sw.js", o, false)).toBe(false);
   });
 });
