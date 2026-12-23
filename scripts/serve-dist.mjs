@@ -5,7 +5,7 @@
  * paths and trailing "/*" splats). /api/event answers 204 with no body,
  * like the Worker without an Analytics Engine binding.
  *
- *   node scripts/serve-dist.mjs [port]
+ *   node scripts/serve-dist.mjs [port]        (DIST_DIR=other-dir to serve another build)
  *
  * For the real Workers runtime use `npm run preview:cf` (wrangler dev).
  */
@@ -13,7 +13,7 @@ import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 
-const ROOT = resolve(import.meta.dirname, "..", "dist");
+const ROOT = resolve(import.meta.dirname, "..", process.env.DIST_DIR ?? "dist");
 const PORT = Number(process.argv[2] ?? process.env.PORT ?? 4173);
 
 const TYPES = {

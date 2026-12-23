@@ -1,0 +1,5 @@
+id,name,email,phone,country,created_at
+1001,Amara Nwosu,[[email|amara.nwosu@fieldtrip-example.net]],[[phone|+234 803 123 4567]],NG,2026-02-11
+1002,Lukas Becker,[[email|l.becker@hausbau-example.de]],[[phone|+49 30 901820]],DE,2026-03-02
+1003,Mei Tanaka,[[email|mei.t@sakura-example.jp]],[[phone|+81 3-1234-5678]],JP,2026-03-19
+1004,Diego Ramos,[[email|diego@ramos-example.mx]],,MX,2026-04-01

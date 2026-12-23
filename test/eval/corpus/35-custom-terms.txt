@@ -1,0 +1,3 @@
+#! customTerms: Bluebird, Contoso Health, db-prod-07.corp.internal
+Status: the [[custom-term|Bluebird]] migration for [[custom-term|Contoso Health]] is blocked on [[custom-term|db-prod-07.corp.internal]].
+Bluebirds are not involved. contoso healthcare is a different customer.

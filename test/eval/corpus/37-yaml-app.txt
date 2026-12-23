@@ -1,0 +1,12 @@
+server:
+  port: 8443
+  ssl:
+    key-store-password: "[[secret-assignment|Ks-Pass-77-zz]]"
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/app
+    username: app
+    password: ${DB_PASSWORD}
+management:
+  endpoints:
+    web.exposure.include: health,info

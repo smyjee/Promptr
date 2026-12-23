@@ -1,0 +1,9 @@
+commit 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+Author: Jordan Lee <[[email|jordan.lee@devshop-example.io]]>
+Date:   Mon Dec 1 10:03:22 2026 +0000
+
+    Fix flaky test in checkout flow (#4412)
+
+commit 3a7bd3e2360a3d29eea436fcfb7e44c735d117c8
+Merge: 1f2e3d4 5c6b7a8
+    Merge pull request #4410 from feature/invoices

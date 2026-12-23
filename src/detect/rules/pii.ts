@@ -38,7 +38,9 @@ function phoneScan(text: string, ctx: RuleContext): Iterable<RawMatch> {
       if (/^\d{4}-\d{2}-\d{2}$/.test(raw) || /^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}$/.test(raw)) continue; // dates
       const prev = text[start - 1] ?? "";
       const next = text[end] ?? "";
-      if (/[\w.:/#=-]/.test(prev) || /[\w/-]/.test(next)) continue; // part of a token, URL, version or ID
+      const intlStart = raw.trimStart().startsWith("+");
+      // Part of a token, URL, version or ID. "KEY=+1 …" / "tel:+44 …" are fine for international numbers.
+      if ((intlStart ? /[\w./#-]/ : /[\w.:/#=-]/).test(prev) || /[\w/-]/.test(next)) continue;
       if (!f.number.isValid()) continue;
       const intl = raw.trim().startsWith("+");
       const kw = ctx.near(start, end, ["phone", "tel", "mobile", "cell", "call", "whatsapp", "sms", "contact", "fax"], 40);
@@ -78,6 +80,8 @@ export const piiRules: Rule[] = [
       const tld = labels[labels.length - 1];
       if (labels.length === 2 && FILE_EXT_TLD.test(tld)) return null; // icon@2x.png
       if (local === "git" && ctx.text[m.index + v.length] === ":") return null; // git@github.com:org/repo
+      const prev = ctx.text[m.index - 1] ?? "";
+      if (prev === ":" || prev === "/") return null; // userinfo in a URL (scheme://user:pass@host, DSNs), not an address
       if (RESERVED_DOMAIN.test(domain)) return { confidence: "medium", reason: "email address at a reserved example domain" };
       return { reason: "email address" };
     },

@@ -1,0 +1,6 @@
+JIRA SUP-2291: Customer can't log in
+
+Reporter: [[email|olga.ivanova@retail-example.com]] (phone [[phone|+1 415 555 0132]])
+Steps: login → 2FA → error "token expired" (request id 9b2e3c4d-5f6a-4b7c-8d9e-0f1a2b3c4d5e)
+Logs show login from [[ipv4|81.2.69.192]] using session cookie sid=[[high-entropy-base64|{{RANDOM24}}]]
+Workaround: reset via admin panel. Priority P2. Build 2026.12.01-rc3.

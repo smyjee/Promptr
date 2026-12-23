@@ -1,0 +1,6 @@
+~/.pypirc
+[pypi]
+username = __token__
+password = [[pypi-token|{{PYPI}}]]
+
+GitLab CI variable CI_JOB_TOKEN is set automatically; the personal token we used is [[gitlab-token|{{GITLAB}}]]
