@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: [[secret-assignment|dc-PgPass-4471]]
+      POSTGRES_DB: app
+  api:
+    image: ghcr.io/acme-example/api:1.8.2
+    environment:
+      MONGO_URL: mongodb+srv://svc:[[url-credentials|Mg0-Atlas-pw]]@cluster0.example.mongodb.net/app
+      SENTRY_DSN: https://4f1e2d3c4b5a69788796a5b4c3d2e1f0@o12345.ingest.sentry.io/678901

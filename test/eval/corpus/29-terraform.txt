@@ -1,0 +1,12 @@
+provider "aws" {
+  region     = "eu-west-1"
+  access_key = "[[aws-access-key-id|{{AWS_KEY_ID2}}]]"
+}
+
+resource "aws_db_instance" "main" {
+  engine            = "postgres"
+  instance_class    = "db.t3.micro"
+  username          = "app"
+  password          = "[[secret-assignment|Tf-Var-Secret-881]]"
+  allocated_storage = 20
+}
