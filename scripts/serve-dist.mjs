@@ -2,8 +2,7 @@
 /**
  * Production preview for tests: serves dist/ and applies dist/_headers the way
  * Cloudflare's static asset server does (for the rule shapes we use: exact
- * paths and trailing "/*" splats). /api/event answers 204 with no body,
- * like the Worker without an Analytics Engine binding.
+ * paths and trailing "/*" splats), with the same SPA fallback.
  *
  *   node scripts/serve-dist.mjs [port]        (DIST_DIR=other-dir to serve another build)
  *
@@ -48,11 +47,6 @@ const matches = (pattern, path) => (pattern.endsWith("/*") ? path.startsWith(pat
 
 const server = createServer((req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
-  if (url.pathname === "/api/event") {
-    res.writeHead(req.method === "POST" ? 204 : 405, { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
-    req.resume();
-    return res.end();
-  }
   let rel = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, "");
   let file = join(ROOT, rel);
   if (!file.startsWith(ROOT) || rel.includes("_headers")) {

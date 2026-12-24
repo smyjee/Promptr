@@ -1,7 +1,7 @@
 /**
  * Single source of truth for response headers. vite.config.ts writes
  * dist/_headers from this at build time (Cloudflare Workers static assets
- * serve it natively), worker/event.ts reuses the API headers, and
+ * serve it natively), and
  * security-headers.test.ts checks the build output against it.
  *
  * CSP, as requested, with these deliberate, minimal additions:
