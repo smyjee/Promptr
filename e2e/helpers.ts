@@ -17,7 +17,7 @@ export async function instrument(page: Page) {
     w.__violations = [];
     w.__copied = [];
     w.__beacons = [];
-    // Playwright doesn't expose sendBeacon bodies, so record them page-side too.
+    // Record any sendBeacon call page-side too; the privacy test asserts there are none.
     const beacon = navigator.sendBeacon?.bind(navigator);
     if (beacon) {
       navigator.sendBeacon = (url: string | URL, data?: BodyInit | null) => {
