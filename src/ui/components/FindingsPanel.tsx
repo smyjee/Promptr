@@ -42,7 +42,7 @@ export function FindingsPanel({ scan, redactIdx, onToggle, onSetMany, stale, sum
 
   return (
     <div className="findings">
-      {summary ? <p className="summary">{summary}</p> : null}
+      {summary && scan.findings.length > 0 ? <p className="summary">{summary}</p> : null}
       {scan.status === "scanning" ? <p className="muted">Scanning locally…</p> : null}
       {scan.status === "error" ? (
         <p className="notice notice-warn" role="alert">

@@ -23,9 +23,9 @@ export const INPUT_TITLE = "Paste your prompt here";
 export function InputPanel({ text, onText, bytes, tooLarge, scanning, onScan }: InputProps) {
   const id = useId();
   return (
-    <section className="pane" aria-labelledby={`${id}-h`}>
+    <section className="pane">
       <h2 className="panel-title">
-        <label id={`${id}-h`} htmlFor={`${id}-ta`}>
+        <label htmlFor={`${id}-ta`}>
           {INPUT_TITLE}
         </label>
       </h2>
@@ -113,9 +113,9 @@ export function OutputPanel({ output, hasScan, stale, style, onStyle }: OutputPr
   const ref = useRef<HTMLTextAreaElement>(null);
   const { status, copy } = useCopy();
   return (
-    <section className="pane" aria-labelledby={`${id}-h`}>
+    <section className="pane">
       <h2 className="panel-title">
-        <label id={`${id}-h`} htmlFor={`${id}-out`}>
+        <label htmlFor={`${id}-out`}>
           {OUTPUT_TITLE}
         </label>
       </h2>
