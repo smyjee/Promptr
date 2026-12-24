@@ -17,4 +17,3 @@ reports/
 test-results/
 playwright-report/
 e2e/__screenshots-tmp__/
-dist-analytics/

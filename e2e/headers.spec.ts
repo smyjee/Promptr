@@ -5,7 +5,8 @@ import { instrument } from "./helpers";
 test("production preview sends the security headers", async ({ request }) => {
   const res = await request.get("/");
   const h = res.headers();
-  for (const [k, v] of Object.entries(securityHeaders({ beacon: false }))) expect(h[k.toLowerCase()], k).toBe(v);
+  for (const [k, v] of Object.entries(securityHeaders())) expect(h[k.toLowerCase()], k).toBe(v);
+  expect(h["content-security-policy"]).not.toMatch(/cloudflareinsights|https?:/);
   expect(h["cache-control"]).toBe("no-store");
   const asset = await request.get("/sw.js");
   expect(asset.headers()["cache-control"]).toBe("no-store");
