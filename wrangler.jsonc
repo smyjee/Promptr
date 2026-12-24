@@ -1,20 +1,15 @@
 {
-  // Cloudflare Workers with static assets (the current successor to Pages).
+  // Cloudflare Workers static assets only: no Worker script runs. Every request is
+  // served from ./dist with the headers in dist/_headers (generated at build time).
   // Deploy: npm run deploy (builds, then `wrangler deploy`). Not run by CI.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "promptr",
   "compatibility_date": "2026-12-01",
-  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application",
-    // Only the write-only analytics endpoint reaches the Worker; everything else
-    // is static and gets its headers from dist/_headers.
-    "run_worker_first": ["/api/*"]
+    "not_found_handling": "single-page-application"
   },
-  // Owner-only, write-only analytics. Remove this block to disable the sink entirely.
-  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "promptr_events" }],
-  // No request logs or traces: the Worker never sees content, and we don't keep metadata either.
+  // No request logs or traces.
   "observability": { "enabled": false },
   "workers_dev": true,
   "preview_urls": false

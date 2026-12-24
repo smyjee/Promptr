@@ -1,8 +1,7 @@
 /**
  * Single source of truth for response headers. vite.config.ts writes
  * dist/_headers from this at build time (Cloudflare Workers static assets
- * serve it natively), worker/event.ts reuses the API headers, and
- * security-headers.test.ts checks the build output against it.
+ * serve it natively), and security-headers.test.ts checks the build output against it.
  *
  * CSP, as requested, with these deliberate, minimal additions:
  *  - object-src 'none': already implied by default-src 'none', listed so scanners see it.
@@ -10,21 +9,20 @@
  *    `new Worker(url)` and `serviceWorker.register(url)` are Trusted Types sinks under
  *    require-trusted-types-for 'script'. It only mints URLs for our own scripts.
  *  - upgrade-insecure-requests: defence in depth; no effect on a pure-HTTPS site.
- * With analytics enabled (VITE_CF_BEACON_TOKEN set) the build adds exactly the
- * Cloudflare Web Analytics hosts: the beacon script and its reporting endpoint.
- * Never 'unsafe-inline', 'unsafe-eval' or wildcards (a test enforces this).
+ * Every source is 'self' or 'none': no third-party host is allowed anywhere.
+ * connect-src stays 'self' (not 'none') because sw.js is served with this same
+ * policy and the service worker's precache (cache.addAll) and network-first
+ * navigation (fetch) are governed by connect-src. The page itself makes no
+ * fetches. Never 'unsafe-inline', 'unsafe-eval' or wildcards (a test enforces this).
  */
-export const BEACON_SCRIPT_HOST = "https://static.cloudflareinsights.com";
-export const BEACON_CONNECT_HOST = "https://cloudflareinsights.com";
-
-export function contentSecurityPolicy({ beacon }: { beacon: boolean }): string {
+export function contentSecurityPolicy(): string {
   return [
     "default-src 'none'",
-    `script-src 'self'${beacon ? ` ${BEACON_SCRIPT_HOST}` : ""}`,
+    "script-src 'self'",
     "style-src 'self'",
     "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src 'self'${beacon ? ` ${BEACON_CONNECT_HOST}` : ""}`,
+    "connect-src 'self'",
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",
@@ -61,9 +59,9 @@ export const PERMISSIONS_POLICY = [
   "xr-spatial-tracking=()",
 ].join(", ");
 
-export function securityHeaders({ beacon }: { beacon: boolean }): Record<string, string> {
+export function securityHeaders(): Record<string, string> {
   return {
-    "Content-Security-Policy": contentSecurityPolicy({ beacon }),
+    "Content-Security-Policy": contentSecurityPolicy(),
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -76,11 +74,11 @@ export function securityHeaders({ beacon }: { beacon: boolean }): Record<string,
 }
 
 /** Builds the Cloudflare _headers file. */
-export function headersFile({ beacon }: { beacon: boolean }): string {
+export function headersFile(): string {
   const lines = [
     "# Generated from security-headers.ts at build time. Do not edit by hand.",
     "/*",
-    ...Object.entries(securityHeaders({ beacon })).map(([k, v]) => `  ${k}: ${v}`),
+    ...Object.entries(securityHeaders()).map(([k, v]) => `  ${k}: ${v}`),
     "",
     "# Never cache HTML or the service worker (also keeps pages out of the back/forward cache).",
     "/",

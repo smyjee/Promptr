@@ -106,7 +106,7 @@ describe("full flow", () => {
     const restored = screen.getByLabelText(/Restored reply/) as HTMLTextAreaElement;
     expect(restored.value).toBe(`Reply to ${MARKER_EMAIL} about ${MARKER_TERM}.`);
 
-    // Nothing written anywhere, nothing sent (analytics are off in tests, and never carry content anyway).
+    // Nothing written anywhere, nothing sent: Promptr has no network calls at all (no analytics, no telemetry).
     expect(spies.writes).toEqual([]);
     expect(spies.network).toEqual([]);
   });

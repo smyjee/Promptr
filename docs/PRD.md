@@ -38,27 +38,27 @@ People paste configs, logs, stack traces, support tickets and email threads into
 | Redaction | Placeholders, masking, fake values; stable per value within a session | Done |
 | Restore | Placeholders and fakes restored into the AI reply, tolerant of case/spacing/missing brackets | Done |
 | UX | Light/dark themes, WCAG 2.2 AA, keyboard operable, works at 375 px, installable PWA, offline | Done; axe e2e |
-| Analytics | Owner-only, content-free, GPC/DNT respected, nothing in the UI | Done |
+| Privacy | No analytics, telemetry or cookies; only static-file requests | Done; privacy e2e + CI bundle guard |
 
 ## Key decisions
 
-- **Workers static assets instead of Pages.** Cloudflare now routes new static projects to Workers; it also lets one deployment host the tiny analytics endpoint.
+- **Workers static assets instead of Pages.** Cloudflare now routes new static projects to Workers. Promptr deploys as static assets only, with no Worker script.
 - **Detection in a Web Worker** keeps the page responsive on 500 KB pastes and lets a runaway scan be killed.
 - **Medium-confidence findings are redacted by default** but grouped under "Review": over-redaction is cheap to undo, a leak isn't. Low-confidence findings are hidden and kept by default to avoid noise.
 - **The example auto-adds a custom term** ("Project Bluebird") so first-time users see that feature without reading docs.
-- **`settings_changed` carries no properties.** Even setting names were judged unnecessary for the questions analytics needs to answer.
+- **No analytics at all (2026-12-24).** The earlier owner-only, content-free event counts and Cloudflare Web Analytics were removed: for a tool whose promise is "nothing leaves your tab", zero collection is simpler to trust and to verify than minimal collection.
 - **Idle wipe defaults to 30 minutes** (configurable: off, 5, 15, 30, 60) as a balance between a long AI conversation and a forgotten tab.
 
-## Success metrics (owner analytics, content-free)
+## Success metrics (privacy-compatible)
 
-| Metric | Event(s) | Why |
+Quantitative usage metrics (scans per visit, copy-through and restore rates, style and finding mix) were **dropped on purpose for privacy**: measuring them needs analytics, and Promptr collects nothing. Instead:
+
+| Signal | Source | Why |
 |---|---|---|
-| Activation: scans per visit | `scan_run` / page views | Do people get to value? |
-| Copy-through rate | `copy_safe_output` / `scan_run` | Did the result feel safe and useful enough to use? |
-| Restore rate | `restore_used` / `copy_safe_output` | Is round-tripping valuable, or is redaction alone enough? |
-| Style mix | `style` prop | Do fakes beat placeholders for answer quality? |
-| Finding mix | `secret`/`pii`/`custom` buckets | Which detectors matter in practice; where to invest |
-| Example usage | `example_loaded` | Is the example doing its onboarding job? |
+| Qualitative feedback | GitHub issues and discussions, direct messages | What people actually paste, what was missed or over-redacted |
+| Interest and adoption | GitHub stars, forks, inbound links | Is it worth recommending and extending? |
+| Usability | Periodic manual tests with ~5 users: complete scan → review → copy → restore unaided, note time and errors | Do people get to value, and is restore understood? |
+| Detection quality | `test/eval` precision/recall per detector, tracked in CI; false-positive/negative reports filed as issues | Which detectors matter; where to invest |
 
 ## Risks
 

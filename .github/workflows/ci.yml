@@ -20,12 +20,18 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - name: Unit, ReDoS, redaction, storage-spy, analytics and docs-drift tests
+      - name: Unit, ReDoS, redaction, storage-spy and docs-drift tests
         run: npm test
       - name: Detector evaluation (fails below precision/recall gates)
         run: npm run test:eval
       - run: npm run build
-      - name: Bundle check (no third-party hosts, strict CSP, size budget)
+      - name: No analytics or telemetry in the production bundle
+        run: |
+          if grep -rIlE 'cloudflareinsights|beacon\.min\.js|/api/event|writeDataPoint' dist/; then
+            echo "::error::dist/ contains analytics/telemetry strings (files listed above). Promptr must ship none."
+            exit 1
+          fi
+      - name: Bundle check (no third-party hosts, no analytics strings, strict CSP, size budget)
         run: npm run check:bundle
       - run: npm audit --audit-level=high
       - uses: actions/upload-artifact@v4
@@ -52,7 +58,7 @@ jobs:
           name: playwright
           path: |
             playwright-report
-            test-results/privacy-requests-*.json
+            test-results/privacy-requests.json
             docs/screenshots
 
   secrets:

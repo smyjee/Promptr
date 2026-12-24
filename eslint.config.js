@@ -25,7 +25,7 @@ const NO_IO_GLOBALS = [
 ];
 
 export default tseslint.config(
-  { ignores: ["dist", "dist-analytics", "coverage", "node_modules", "test-results", "playwright-report", ".wrangler"] },
+  { ignores: ["dist", "coverage", "node_modules", "test-results", "playwright-report", ".wrangler"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -39,7 +39,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/**/*.{ts,tsx}", "worker/**/*.ts"],
+    files: ["src/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}"],
     rules: {
       "no-console": "error",
@@ -47,7 +47,7 @@ export default tseslint.config(
         "error",
         { object: "Math", property: "random", message: "Not needed: examples and fakes are deterministic." },
         { object: "document", property: "cookie", message: "No cookies." },
-        { object: "navigator", property: "sendBeacon", message: "Only src/analytics/track.ts may send beacons." },
+        { object: "navigator", property: "sendBeacon", message: "No beacons: Promptr has no analytics or telemetry." },
       ],
     },
   },
@@ -57,22 +57,7 @@ export default tseslint.config(
     rules: { "no-restricted-globals": ["error", ...NO_IO_GLOBALS] },
   },
   {
-    // The analytics module must be unable to reach content: no imports of content modules.
-    files: ["src/analytics/**/*.ts"],
-    ignores: ["**/*.test.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        { patterns: [{ group: ["**/detect", "**/detect/**", "**/redact", "**/redact/**", "**/state", "**/state/**", "**/ui", "**/ui/**", "@/detect*", "@/redact*", "@/state*", "@/ui*"], message: "Analytics must not import content modules." }] },
-      ],
-    },
-  },
-  {
-    files: ["src/analytics/track.ts"],
-    rules: { "no-restricted-properties": ["error", { object: "Math", property: "random" }] },
-  },
-  {
-    files: ["scripts/**/*.{mjs,js}", "*.config.{js,ts}", "e2e/**/*.ts", "worker/**/*.ts", "*.ts"],
+    files: ["scripts/**/*.{mjs,js}", "*.config.{js,ts}", "e2e/**/*.ts", "*.ts"],
     languageOptions: { globals: { ...globals.node } },
   },
 );

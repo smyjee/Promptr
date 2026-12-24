@@ -2,6 +2,7 @@
 /**
  * Post-build checks on dist/ (run in CI after `npm run build`):
  *  - no third-party hosts referenced anywhere in the built files (self-host everything)
+ *  - no analytics or telemetry traces in any built file (Promptr has none)
  *  - _headers has a CSP without 'unsafe-inline', 'unsafe-eval' or wildcards
  *  - no inline <script> or <style> in index.html
  *  - JS size budget (gzip)
@@ -18,8 +19,10 @@ const BUDGET_GZIP = { main: 110 * 1024, worker: 80 * 1024, total: 220 * 1024 };
 const ALLOWED_HOSTS = new Set([
   "www.w3.org", "reactjs.org", "react.dev", "github.com", "gitlab.com", "www.npmjs.com", "pypi.org",
   "hooks.slack.com", "discord.com", "discordapp.com", "example.com", "example.org", "example.net",
-  "fb.me", "www.apache.org", "opensource.org", "static.cloudflareinsights.com", "cloudflareinsights.com",
+  "fb.me", "www.apache.org", "opensource.org",
 ]);
+// Analytics was removed; none of these may ever reappear in the build.
+const FORBIDDEN = ["cloudflareinsights", "beacon.min.js", "/api/event", "writeDataPoint"];
 const errors = [];
 
 function walk(dir) {
@@ -30,6 +33,10 @@ function walk(dir) {
 }
 
 const files = walk(DIST);
+for (const f of files) {
+  const src = readFileSync(f, "latin1");
+  for (const s of FORBIDDEN) if (src.includes(s)) errors.push(`${f}: contains forbidden analytics string "${s}"`);
+}
 for (const f of files.filter((p) => /\.(js|css|html|webmanifest|json)$/.test(p))) {
   const src = readFileSync(f, "utf8");
   for (const m of src.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)) {
@@ -68,4 +75,4 @@ if (errors.length) {
   console.error(errors.map((e) => `✗ ${e}`).join("\n"));
   process.exit(1);
 }
-console.log("✓ no third-party hosts, strict CSP, no inline script/style, within size budget");
+console.log("✓ no third-party hosts, no analytics traces, strict CSP, no inline script/style, within size budget");
