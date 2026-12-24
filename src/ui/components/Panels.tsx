@@ -76,7 +76,7 @@ export function InputPanel({ text, onText, bytes, tooLarge, scanning, onScan, on
 
 /* ---------------------------------------------------------------- Copy */
 
-export function useCopy(onCopied?: () => void) {
+export function useCopy() {
   const [status, setStatus] = useState<"" | "copied" | "failed">("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const copy = async (value: string, fallback: HTMLTextAreaElement | null) => {
@@ -93,7 +93,6 @@ export function useCopy(onCopied?: () => void) {
       }
     }
     setStatus(ok ? "copied" : "failed");
-    if (ok) onCopied?.();
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setStatus(""), 2500);
   };
@@ -114,14 +113,13 @@ interface OutputProps {
   stale: boolean;
   style: RedactionStyle;
   onStyle: (s: RedactionStyle) => void;
-  onCopied: () => void;
   summary: string | null;
 }
 
-export function OutputPanel({ output, hasScan, stale, style, onStyle, onCopied, summary }: OutputProps) {
+export function OutputPanel({ output, hasScan, stale, style, onStyle, summary }: OutputProps) {
   const id = useId();
   const ref = useRef<HTMLTextAreaElement>(null);
-  const { status, copy } = useCopy(onCopied);
+  const { status, copy } = useCopy();
   return (
     <section className="panel" aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`} className="panel-title">

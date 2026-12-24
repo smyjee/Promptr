@@ -10,7 +10,6 @@ import { InputPanel, OutputPanel, RestorePanel } from "./components/Panels";
 import { SettingsDialog, type SettingKey } from "./components/SettingsDialog";
 import { GearIcon, MoonIcon, ShieldIcon, SunIcon } from "./icons";
 import { SAMPLE_CUSTOM_TERM, sampleText } from "./sample";
-import type { AppEvents } from "./events";
 
 export const TOOL_NAME = "Promptr";
 export const SUBTITLE = "Find and redact secrets and personal data before you paste into AI, locally in your browser.";
@@ -21,13 +20,11 @@ function systemTheme(): Theme {
 
 interface Props {
   client?: DetectorClient;
-  events?: AppEvents;
 }
 
-const NO_EVENTS: AppEvents = {};
 const DETECTION_KEYS = new Set<SettingKey>(["groups", "region", "id_regions", "private_ips", "include_low", "custom_terms", "allowlist"]);
 
-export function App({ client: injected, events = NO_EVENTS }: Props) {
+export function App({ client: injected }: Props) {
   const client = useMemo(() => injected ?? new DetectorClient(), [injected]);
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -75,7 +72,6 @@ export function App({ client: injected, events = NO_EVENTS }: Props) {
     const next = { ...settings, ...patch };
     setSettings(next);
     rescanIfNeeded(next, key);
-    events.settingsChanged?.(key);
   };
 
   const summary = r.summary ? summaryText(r.summary) : null;
@@ -85,10 +81,6 @@ export function App({ client: injected, events = NO_EVENTS }: Props) {
     const res = await r.scanText(r.text, settings);
     if (!res) return;
     if (res.status === "too_large") setAnnounce("The text is over the 500 KB limit. Split it and scan it in parts.");
-    if (res.status === "done") {
-      const count = (c: string) => res.findings.filter((f) => f.category === c).length;
-      events.scanRun?.({ style: settings.style, secret: count("secret"), pii: count("pii"), custom: count("custom") });
-    }
   };
 
   const onExample = async () => {
@@ -97,7 +89,6 @@ export function App({ client: injected, events = NO_EVENTS }: Props) {
     const next = { ...settings, customTerms: terms };
     r.setText(text);
     setSettings(next);
-    events.exampleLoaded?.();
     setAnnounce(`Loaded the example and added "${SAMPLE_CUSTOM_TERM}" as a custom term for this session.`);
     await r.scanText(text, next);
     setAnnounce(null);
@@ -169,16 +160,12 @@ export function App({ client: injected, events = NO_EVENTS }: Props) {
             stale={r.stale}
             style={settings.style}
             onStyle={(style) => change({ style }, "style")}
-            onCopied={() => events.copySafeOutput?.(settings.style)}
             summary={summary}
           />
           <RestorePanel
             reply={r.reply}
             onReply={r.setReply}
-            onRestore={() => {
-              r.restoreNow();
-              events.restoreUsed?.(settings.style);
-            }}
+            onRestore={r.restoreNow}
             result={r.restored}
             mappingSize={r.mappingSize}
             style={settings.style}
