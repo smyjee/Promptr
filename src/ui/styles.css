@@ -818,3 +818,65 @@ kbd {
     align-items: stretch;
   }
 }
+
+/* Collapsible sections (Review Key Findings, Restore) */
+.collapsible {
+  padding: 0;
+}
+.collapsible-heading {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.collapsible-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.collapsible-bar:hover:not([aria-disabled="true"]) {
+  background: var(--surface-2);
+}
+.collapsible-bar:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.collapsible-chevron {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+  transform: rotate(-90deg);
+  transition: transform 0.15s ease;
+}
+.collapsible.is-open .collapsible-chevron {
+  transform: none;
+}
+.collapsible.is-locked .collapsible-bar {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+.collapsible.is-locked .collapsible-chevron {
+  color: var(--muted);
+}
+.collapsible-note {
+  margin: -0.5rem 0 0;
+  padding: 0 1rem 0.75rem 2.85rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.collapsible-body {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid var(--border);
+}
+.collapsible-body > :first-child {
+  margin-top: 0.75rem;
+}

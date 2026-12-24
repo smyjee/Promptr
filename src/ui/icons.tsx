@@ -96,3 +96,8 @@ export function CategoryIcon({ category, className }: { category: Category; clas
 
 export const CATEGORY_LABEL: Record<Category, string> = { secret: "Secrets", pii: "Personal data", custom: "Custom terms" };
 export const CATEGORY_SHORT: Record<Category, string> = { secret: "Secret", pii: "PII", custom: "Custom" };
+export const ChevronIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Svg>
+);
