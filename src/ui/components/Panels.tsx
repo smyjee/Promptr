@@ -16,23 +16,22 @@ interface InputProps {
   tooLarge: boolean;
   scanning: boolean;
   onScan: () => void;
-  onExample: () => void;
-  onClear: () => void;
 }
 
-export function InputPanel({ text, onText, bytes, tooLarge, scanning, onScan, onExample, onClear }: InputProps) {
+export const INPUT_TITLE = "Paste your prompt here";
+
+export function InputPanel({ text, onText, bytes, tooLarge, scanning, onScan }: InputProps) {
   const id = useId();
   return (
-    <section className="panel" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className="panel-title">
-        <span className="step">1</span> Paste what you're about to send
+    <section className="pane">
+      <h2 className="panel-title">
+        <label htmlFor={`${id}-ta`}>
+          {INPUT_TITLE}
+        </label>
       </h2>
-      <label htmlFor={`${id}-ta`} className="sr-only">
-        Text to check
-      </label>
       <SafeTextarea
         id={`${id}-ta`}
-        className="textarea mono"
+        className="textarea mono pane-text"
         rows={12}
         value={text}
         placeholder="Paste a prompt, log, config, email or code…"
@@ -46,6 +45,9 @@ export function InputPanel({ text, onText, bytes, tooLarge, scanning, onScan, on
         aria-describedby={`${id}-size`}
       />
       <div className="row between">
+        <button type="button" className="btn btn-primary" onClick={onScan} disabled={tooLarge || !text.trim() || scanning}>
+          {scanning ? "Scanning…" : "Scan"}
+        </button>
         <p id={`${id}-size`} className={tooLarge ? "size size-over" : "size muted"}>
           {tooLarge ? (
             <>
@@ -55,17 +57,6 @@ export function InputPanel({ text, onText, bytes, tooLarge, scanning, onScan, on
             `${kb(bytes)} of ${kb(MAX_INPUT_BYTES)}`
           )}
         </p>
-        <div className="row">
-          <button type="button" className="btn btn-ghost" onClick={onExample}>
-            Try an example
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={onClear}>
-            Clear all
-          </button>
-          <button type="button" className="btn btn-primary" onClick={onScan} disabled={tooLarge || !text.trim() || scanning}>
-            {scanning ? "Scanning…" : "Scan"}
-          </button>
-        </div>
       </div>
       <p className="hint muted">
         <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> scans. Spellcheck and autocorrect are off in every field here.
@@ -102,9 +93,9 @@ export function useCopy() {
 /* ---------------------------------------------------------------- Output */
 
 const STYLE_INFO: Record<RedactionStyle, { label: string; help: string }> = {
-  placeholder: { label: "Placeholders", help: "[EMAIL_1], [AWS_KEY_ID_1]. The same value always gets the same placeholder. Restorable." },
-  mask: { label: "Masking", help: "j***@e***.com, **** **** **** 4242. Keeps the shape. Not restorable." },
-  fake: { label: "Fake values", help: "Realistic stand-ins from reserved test ranges (example.com, test cards, 555 numbers). Restorable." },
+  placeholder: { label: "Redact with typed placeholders", help: "[EMAIL_1], [AWS_KEY_ID_1]. The same value always gets the same placeholder. Restorable." },
+  mask: { label: "Mask", help: "j***@e***.com, **** **** **** 4242. Keeps the shape. Not restorable." },
+  fake: { label: "Use dummy values", help: "Realistic dummy values from reserved test ranges (example.com, test cards, 555 numbers). Restorable." },
 };
 
 interface OutputProps {
@@ -113,18 +104,35 @@ interface OutputProps {
   stale: boolean;
   style: RedactionStyle;
   onStyle: (s: RedactionStyle) => void;
-  summary: string | null;
 }
 
-export function OutputPanel({ output, hasScan, stale, style, onStyle, summary }: OutputProps) {
+export const OUTPUT_TITLE = "Refined Prompt (safe to send to an LLM interface)";
+
+export function OutputPanel({ output, hasScan, stale, style, onStyle }: OutputProps) {
   const id = useId();
   const ref = useRef<HTMLTextAreaElement>(null);
   const { status, copy } = useCopy();
   return (
-    <section className="panel" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className="panel-title">
-        <span className="step">3</span> Safe to paste
+    <section className="pane">
+      <h2 className="panel-title">
+        <label htmlFor={`${id}-out`}>
+          {OUTPUT_TITLE}
+        </label>
       </h2>
+      {stale ? (
+        <p className="notice notice-warn">
+          <AlertIcon /> This output is from your previous scan. Scan again before copying.
+        </p>
+      ) : null}
+      <SafeTextarea
+        id={`${id}-out`}
+        ref={ref}
+        className="textarea mono pane-text"
+        rows={12}
+        readOnly
+        value={output}
+        placeholder={hasScan ? "" : "Your refined prompt will appear here after you scan."}
+      />
       <fieldset className="segmented">
         <legend className="label">Redaction style</legend>
         {(Object.keys(STYLE_INFO) as RedactionStyle[]).map((s) => (
@@ -135,30 +143,12 @@ export function OutputPanel({ output, hasScan, stale, style, onStyle, summary }:
         ))}
       </fieldset>
       <p className="hint muted">{STYLE_INFO[style].help}</p>
-      {summary ? <p className="summary">{summary}</p> : null}
-      {stale ? (
-        <p className="notice notice-warn">
-          <AlertIcon /> This output is from your previous scan. Scan again before copying.
-        </p>
-      ) : null}
-      <label htmlFor={`${id}-out`} className="sr-only">
-        Redacted text
-      </label>
-      <SafeTextarea
-        id={`${id}-out`}
-        ref={ref}
-        className="textarea mono"
-        rows={12}
-        readOnly
-        value={output}
-        placeholder={hasScan ? "" : "The redacted version appears here after a scan."}
-      />
       <div className="row between">
         <p className="muted small" aria-live="polite">
           {status === "copied" ? "Copied. Review it once more before you paste." : status === "failed" ? "Couldn't copy: select the text and copy it manually." : ""}
         </p>
         <button type="button" className="btn btn-primary" disabled={!hasScan || output === ""} onClick={() => copy(output, ref.current)}>
-          <CopyIcon /> Copy safe text
+          <CopyIcon /> Copy refined prompt
         </button>
       </div>
     </section>
@@ -183,19 +173,17 @@ export function RestorePanel({ reply, onReply, onRestore, result, mappingSize, s
   const { status, copy } = useCopy();
   const canRestore = mappingSize > 0 && reply.trim() !== "";
   return (
-    <section className="panel" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className="panel-title">
-        <span className="step">4</span> Restore the AI's reply
-      </h2>
+    <div className="restore">
       <p className="hint muted">
-        Paste the AI's answer. Placeholders and fake values are swapped back to your real values, here in this tab.
+        Paste the AI's answer. Placeholders and dummy values are swapped back to your real values, here in this tab.
+        Masked values can't be restored.
       </p>
       <p className="notice notice-info">
         <LockIcon /> The restore map ({mappingSize} {mappingSize === 1 ? "value" : "values"}) is held in memory for this tab
         only. It is never saved or sent anywhere, and is erased when you press Clear all, close the tab
         {idleMinutes > 0 ? `, or after ${idleMinutes} minutes of inactivity` : ""}.
       </p>
-      {style === "mask" ? <p className="notice notice-warn">Masked values can't be restored. Use placeholders or fake values if you need restore.</p> : null}
+      {style === "mask" ? <p className="notice notice-warn">Masked values can't be restored. Use placeholders or dummy values if you need restore.</p> : null}
       <label htmlFor={`${id}-in`} className="label">
         AI reply
       </label>
@@ -225,6 +213,6 @@ export function RestorePanel({ reply, onReply, onRestore, result, mappingSize, s
           </div>
         </>
       ) : null}
-    </section>
+    </div>
   );
 }
