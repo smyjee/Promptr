@@ -236,29 +236,53 @@ kbd {
   color: var(--muted);
 }
 
-/* Layout */
-.grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-.col {
+/* Layout: one column of sections */
+.sections {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  min-width: 0;
 }
-@media (min-width: 1024px) {
-  .grid {
+
+/* Block 1: prompt workspace (input | refined prompt) */
+.panel.workspace {
+  padding: 0;
+}
+.workspace-bar {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem;
+}
+/* The separator: --accent is #0096c7 (light, 3.4:1 on white) / #4af626 (dark). */
+.pane + .pane {
+  border-top: 2px solid var(--accent);
+}
+.pane-text {
+  flex: 1 1 auto;
+  min-height: 16rem;
+}
+@media (min-width: 768px) {
+  .workspace-grid {
     grid-template-columns: 1fr 1fr;
-    align-items: start;
   }
-  /* Keep the output and restore panels in view while reviewing a long findings list. */
-  .col-sticky {
-    position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
-    overflow: auto;
+  .pane + .pane {
+    border-top: 0;
+    border-left: 2px solid var(--accent);
+  }
+  .pane-text {
+    min-height: 22rem;
   }
 }
 
@@ -276,16 +300,8 @@ kbd {
   margin: 0 0 0.75rem;
   font-size: 1.15rem;
 }
-.step {
-  display: inline-grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--primary-text);
-  font-size: 0.85rem;
-  font-weight: 700;
+.panel-title label {
+  cursor: default;
 }
 .row {
   display: flex;
@@ -820,7 +836,7 @@ kbd {
 }
 
 /* Collapsible sections (Review Key Findings, Restore) */
-.collapsible {
+.panel.collapsible {
   padding: 0;
 }
 .collapsible-heading {
@@ -879,4 +895,7 @@ kbd {
 }
 .collapsible-body > :first-child {
   margin-top: 0.75rem;
+}
+.empty-findings {
+  margin: 0.75rem 0;
 }

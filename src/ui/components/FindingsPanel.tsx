@@ -14,6 +14,7 @@ interface Props {
   onToggle: (i: number) => void;
   onSetMany: (pred: (f: Finding) => boolean, redact: boolean) => void;
   stale: boolean;
+  summary: string | null;
 }
 
 function shortValue(v: string): string {
@@ -21,7 +22,7 @@ function shortValue(v: string): string {
   return one.length > 64 ? one.slice(0, 40) + "…" + one.slice(-12) : one;
 }
 
-export function FindingsPanel({ scan, redactIdx, onToggle, onSetMany, stale }: Props) {
+export function FindingsPanel({ scan, redactIdx, onToggle, onSetMany, stale, summary }: Props) {
   const [reviewOnly, setReviewOnly] = useState(false);
   const [shown, setShown] = useState<Record<Category, number>>({ secret: PAGE, pii: PAGE, custom: PAGE });
 
@@ -34,25 +35,14 @@ export function FindingsPanel({ scan, redactIdx, onToggle, onSetMany, stale }: P
     return g;
   }, [scan.findings, reviewOnly]);
 
-  if (scan.status === "idle") {
-    return (
-      <section className="panel" aria-labelledby="findings-h">
-        <h2 id="findings-h" className="panel-title">
-          <span className="step">2</span> Review findings
-        </h2>
-        <p className="muted">Paste text and press Scan. Findings appear here, grouped by type, so you can decide what to redact.</p>
-      </section>
-    );
-  }
+  if (scan.status === "idle") return null;
 
   const total = scan.findings.length;
   const reviewCount = scan.findings.filter((f) => f.confidence !== "high").length;
 
   return (
-    <section className="panel" aria-labelledby="findings-h" aria-busy={scan.status === "scanning"}>
-      <h2 id="findings-h" className="panel-title">
-        <span className="step">2</span> Review findings
-      </h2>
+    <div className="findings">
+      {summary ? <p className="summary">{summary}</p> : null}
       {scan.status === "scanning" ? <p className="muted">Scanning locally…</p> : null}
       {scan.status === "error" ? (
         <p className="notice notice-warn" role="alert">
@@ -93,10 +83,13 @@ export function FindingsPanel({ scan, redactIdx, onToggle, onSetMany, stale }: P
           {total > 0 ? (
             <HighlightedText text={scan.scannedText} findings={scan.findings} redactIdx={redactIdx} onToggle={onToggle} />
           ) : (
-            <p className="muted">
-              Nothing found. That doesn't prove the text is safe: detectors miss novel key formats, names and addresses.
-              Read it before pasting.
-            </p>
+            <div className="empty-findings">
+              <p className="summary">No secrets or personal data found.</p>
+              <p className="muted">
+                That doesn't prove the text is safe: detectors miss novel key formats, names and addresses. Read it before
+                pasting.
+              </p>
+            </div>
           )}
           {CATS.map((cat) => {
             const items = grouped[cat];
@@ -148,6 +141,6 @@ export function FindingsPanel({ scan, redactIdx, onToggle, onSetMany, stale }: P
           })}
         </>
       ) : null}
-    </section>
+    </div>
   );
 }

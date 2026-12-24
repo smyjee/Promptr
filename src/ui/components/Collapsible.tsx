@@ -48,7 +48,7 @@ export function Collapsible({ title, open, locked, lockedHint, onToggle, collaps
           {note}
         </p>
       ) : null}
-      <div id={`${id}-body`} className="collapsible-body" role="region" aria-labelledby={`${id}-btn`} hidden={!expanded}>
+      <div id={`${id}-body`} className="collapsible-body" hidden={!expanded}>
         {children}
       </div>
     </section>
