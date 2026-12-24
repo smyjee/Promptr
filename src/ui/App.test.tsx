@@ -67,8 +67,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const inputBox = () => screen.getByLabelText("Text to check") as HTMLTextAreaElement;
-const outputBox = () => screen.getByLabelText("Redacted text") as HTMLTextAreaElement;
+const inputBox = () => screen.getByLabelText("Paste your prompt here") as HTMLTextAreaElement;
+const outputBox = () => screen.getByLabelText(/^Refined Prompt/) as HTMLTextAreaElement;
 
 async function scan(text: string) {
   fireEvent.change(inputBox(), { target: { value: text } });
@@ -96,7 +96,7 @@ describe("full flow", () => {
     expect(screen.getAllByText("Found 2 secrets, 1 PII item, 1 custom term. 4 redacted, 0 kept by you.").length).toBeGreaterThan(0);
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Copy safe text/ }));
+      fireEvent.click(screen.getByRole("button", { name: /Copy refined prompt/ }));
     });
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(out);
     expect(navigator.clipboard.readText).not.toHaveBeenCalled();
@@ -188,5 +188,113 @@ describe("settings persistence", () => {
       for (const m of MARKERS) expect(value).not.toContain(m);
       expect(Object.keys(JSON.parse(value)).sort()).toEqual(["groups", "idRegions", "idleMinutes", "includeLow", "region", "skipPrivateIps", "style", "theme"]);
     }
+  });
+});
+
+describe("layout: workspace and collapsible sections", () => {
+  const reviewBar = () => screen.getByRole("button", { name: "Review Key Findings" });
+  const restoreBar = () => screen.getByRole("button", { name: /^Restore AI's reply with your original data/ });
+  const live = () => document.querySelector('[role="status"][aria-live="polite"]')!;
+
+  it("first load: both panels empty, Review and Restore collapsed and locked with a hint", () => {
+    render(<App client={client()} />);
+    expect(inputBox().value).toBe("");
+    expect(outputBox().value).toBe("");
+    expect(outputBox().readOnly).toBe(true);
+    expect(outputBox().placeholder).toBe("Your refined prompt will appear here after you scan.");
+    for (const bar of [reviewBar(), restoreBar()]) {
+      expect(bar.getAttribute("aria-expanded")).toBe("false");
+      expect(bar.getAttribute("aria-disabled")).toBe("true");
+      const hint = document.getElementById(bar.getAttribute("aria-describedby")!);
+      expect(hint?.textContent).toMatch(/^Scan a prompt to/);
+      expect(document.getElementById(bar.getAttribute("aria-controls")!)!.hidden).toBe(true);
+      fireEvent.click(bar); // locked: nothing happens
+      expect(bar.getAttribute("aria-expanded")).toBe("false");
+    }
+  });
+
+  it("Scan fills the refined prompt, opens both sections and announces it", async () => {
+    render(<App client={client()} />);
+    await scan(INPUT);
+    expect(outputBox().value).toContain("[EMAIL_1]");
+    for (const bar of [reviewBar(), restoreBar()]) {
+      expect(bar.getAttribute("aria-expanded")).toBe("true");
+      expect(bar.hasAttribute("aria-disabled")).toBe(false);
+    }
+    expect(live().textContent).toMatch(/^Found 2 secrets, 1 PII item, 0 custom terms\..* Review Key Findings and Restore sections are open\.$/);
+  });
+
+  it("switching style updates the output without another scan", async () => {
+    const c = client();
+    const spy = vi.spyOn(c, "scan");
+    render(<App client={c} />);
+    await scan(INPUT);
+    expect(spy).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("radio", { name: "Mask" }));
+    expect(outputBox().value).not.toContain("[EMAIL_1]");
+    expect(outputBox().value).not.toContain(MARKER_EMAIL);
+    fireEvent.click(screen.getByRole("radio", { name: "Use dummy values" }));
+    expect(outputBox().value).toMatch(/@example\.(com|org|net)/);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("keep/redact toggles update the refined prompt", async () => {
+    render(<App client={client()} />);
+    await scan(INPUT);
+    fireEvent.click(screen.getByRole("switch", { name: /Redact Email address/ }));
+    expect(outputBox().value).toContain(MARKER_EMAIL);
+    fireEvent.click(screen.getByRole("switch", { name: /Redact Email address/ }));
+    expect(outputBox().value).not.toContain(MARKER_EMAIL);
+  });
+
+  it("after a scan the sections collapse and expand freely, and Scan re-opens them", async () => {
+    render(<App client={client()} />);
+    await scan(INPUT);
+    fireEvent.click(reviewBar());
+    fireEvent.click(restoreBar());
+    expect(reviewBar().getAttribute("aria-expanded")).toBe("false");
+    expect(restoreBar().getAttribute("aria-expanded")).toBe("false");
+    // Collapsed after a scan: the bar shows the summary instead of the lock hint.
+    expect(document.getElementById(reviewBar().getAttribute("aria-describedby")!)?.textContent).toMatch(/^Found 2 secrets/);
+    fireEvent.click(reviewBar());
+    expect(reviewBar().getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(reviewBar());
+    await scan(INPUT);
+    expect(reviewBar().getAttribute("aria-expanded")).toBe("true");
+    expect(restoreBar().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("no findings: both sections still open, with a clear message", async () => {
+    render(<App client={client()} />);
+    fireEvent.change(inputBox(), { target: { value: "Just a friendly hello with nothing sensitive in it." } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Scan" }));
+    });
+    await waitFor(() => expect(screen.getByText("No secrets or personal data found.")).toBeTruthy());
+    expect(reviewBar().getAttribute("aria-expanded")).toBe("true");
+    expect(restoreBar().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("Clear all returns to the first-load state", async () => {
+    render(<App client={client()} />);
+    await scan(INPUT);
+    fireEvent.change(screen.getByLabelText("AI reply"), { target: { value: "[EMAIL_1]" } });
+    fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
+    expect(inputBox().value).toBe("");
+    expect(outputBox().value).toBe("");
+    expect((screen.getByLabelText("AI reply") as HTMLTextAreaElement).value).toBe("");
+    expect(screen.getByText(/The restore map \(0 values\)/, { selector: "p" })).toBeTruthy();
+    for (const bar of [reviewBar(), restoreBar()]) {
+      expect(bar.getAttribute("aria-expanded")).toBe("false");
+      expect(bar.getAttribute("aria-disabled")).toBe("true");
+    }
+  });
+
+  it("editing the input after a scan marks the results out of date and keeps the sections open", async () => {
+    render(<App client={client()} />);
+    await scan(INPUT);
+    fireEvent.change(inputBox(), { target: { value: INPUT + "\nmore" } });
+    expect(screen.getByText(/This output is from your previous scan/)).toBeTruthy();
+    expect(reviewBar().getAttribute("aria-expanded")).toBe("true");
   });
 });

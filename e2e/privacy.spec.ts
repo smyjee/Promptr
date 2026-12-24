@@ -95,14 +95,14 @@ test("no content leaves the page, and nothing but static files is requested", as
   await page.getByRole("button", { name: "Done" }).click();
 
   await scan(page, input);
-  for (const style of ["Masking", "Fake values", "Placeholders"]) {
+  for (const style of ["Mask", "Use dummy values", "Redact with typed placeholders"]) {
     await page.getByRole("radio", { name: style }).check();
   }
   await page.getByRole("button", { name: "Redact all high confidence" }).click();
   await page.getByRole("button", { name: /Review medium\/low/ }).click();
   await page.getByRole("button", { name: "Show all findings" }).click();
-  await page.getByRole("button", { name: /Copy safe text/ }).click();
-  const output = await page.getByLabel("Redacted text").inputValue();
+  await page.getByRole("button", { name: /Copy refined prompt/ }).click();
+  const output = await page.getByLabel(/^Refined Prompt/).inputValue();
   expect(output).not.toContain(MARKERS.email);
   expect(output).not.toContain(MARKERS.secret);
   expect(output).not.toContain(MARKERS.term);
@@ -118,7 +118,7 @@ test("no content leaves the page, and nothing but static files is requested", as
   await expect(page.locator(".summary").first()).toContainText("Found");
   await page.getByText("How it works").click();
   await page.getByRole("button", { name: "Clear all" }).click();
-  await expect(page.getByLabel("Text to check")).toHaveValue("");
+  await expect(page.getByLabel("Paste your prompt here")).toHaveValue("");
   await page.waitForTimeout(1000); // give any late request (there should be none) time to appear
 
   const storage = await dumpStorage(page, context);

@@ -45,7 +45,7 @@ export async function instrument(page: Page) {
 }
 
 export async function scan(page: Page, text: string) {
-  await page.getByLabel("Text to check").fill(text);
+  await page.getByLabel("Paste your prompt here").fill(text);
   await page.getByRole("button", { name: "Scan", exact: true }).click();
-  await expect(page.locator(".summary").first()).toContainText(/Found|Nothing found/);
+  await expect(page.locator(".findings .summary").first()).toContainText(/Found|No secrets or personal data found/);
 }
