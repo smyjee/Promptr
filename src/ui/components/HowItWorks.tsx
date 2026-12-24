@@ -8,7 +8,7 @@ export function HowItWorks() {
         <h3>Everything runs in your browser</h3>
         <p>
           Promptr is a static page. Detection runs in a Web Worker on your device; there is no server-side processing, no AI
-          or LLM call, no logging and no storage of what you paste. The page's Content-Security-Policy only allows it to
+          or LLM call, no analytics, no cookies, no logging and no storage of what you paste. The page's Content-Security-Policy only allows it to
           talk to its own origin, so it couldn't send your text elsewhere even by mistake. The restore map (which placeholder
           stands for which value) lives in this tab's memory and is erased on Clear all, on tab close, and after the
           inactivity timeout you choose.

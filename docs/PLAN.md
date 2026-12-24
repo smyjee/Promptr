@@ -1,5 +1,7 @@
 # Phase 1 Plan: Secrets & PII Redactor for AI prompts
 
+> **Historical document.** This is the original build plan. Everything about analytics in it (the event schema, `/api/event` Worker, Analytics Engine binding, Cloudflare Web Analytics beacon, report script and related env vars and checklist items) was **removed on 2026-12-24**. Promptr now has no analytics or telemetry; see [`PRIVACY.md`](PRIVACY.md).
+
 ## Context
 People paste configs, logs, tickets and emails into AI assistants and leak keys and personal data along the way. This tool finds secrets and PII **in the browser**, lets the user review each finding, produces a "safe to paste" version, and restores the original values into the AI's reply locally. It's a portfolio piece for a security-focused AI PM, so the privacy model has to be provable: tests show that no content ever leaves the device. New repo at `~/Projects/promptr/`, on a new branch, with commits split by phase. No deploy.
 
@@ -119,7 +121,10 @@ Sticky header (title, theme toggle, settings) → 1. **Input** (textarea, "Try a
 - **PWA:** a hand-written SW (no Workbox) that precaches only the build manifest's static assets. GET requests to same-origin `/assets` are the only fetches it handles; POST and `/api` are never touched or cached.
 - **Dependency checks:** `npm audit --audit-level=high` in CI.
 
-## Analytics (Phase 6)
+## Analytics (Phase 6) (removed 2026-12-24)
+
+> Removed. Kept only as a record of what was built; see [`PRIVACY.md`](PRIVACY.md).
+
 - **Schema:** `src/analytics/schema.ts` with
   - `EVENTS = scan_run | example_loaded | copy_safe_output | restore_used | settings_changed`
   - `Bucket = "0"|"1-2"|"3-5"|"6+"`

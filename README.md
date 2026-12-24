@@ -21,8 +21,8 @@ Paste a config, log, stack trace or email thread. Promptr highlights API keys, p
 
 - **Your text never leaves your device.** No request carries input, findings, output or the restore map. There are no AI/LLM calls, no logging and no server-side processing. The CSP (`connect-src 'self'`) would block it even if code tried.
 - **Nothing is stored.** The restore map lives in memory for the current tab and is wiped on *Clear all*, when the tab closes, and after inactivity (30 min by default). Custom terms are never saved. Only non-sensitive settings (toggles, style, theme) are saved, and only if you tick "Remember settings on this device".
-- **Owner-only analytics, if enabled at build time,** are five event names with coarse buckets (`0`, `1-2`, `3-5`, `6+`) and the redaction style. Never values, match text, custom terms, input length, URLs or country. Respects Global Privacy Control and Do Not Track. The analytics module is barred by lint from importing any code that sees content.
-- **Proven by tests.** [`e2e/privacy.spec.ts`](e2e/privacy.spec.ts) pastes unique markers plus the whole eval corpus, uses every feature, captures every request from the page, worker and service worker, dumps localStorage, sessionStorage, IndexedDB, cookies and Cache Storage, and asserts no marker or mapping appears anywhere. It runs against a build with analytics off **and** on. Details in [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
+- **No analytics, telemetry or cookies.** Promptr collects nothing: no visit counts, no events, no third-party scripts. The only requests are for its own static files. Cloudflare, as the host, may keep standard request logs; see [`docs/PRIVACY.md`](docs/PRIVACY.md).
+- **Proven by tests.** [`e2e/privacy.spec.ts`](e2e/privacy.spec.ts) pastes unique markers plus the whole eval corpus, uses every feature, captures every request from the page, worker and service worker, dumps localStorage, sessionStorage, IndexedDB, cookies and Cache Storage, and asserts no marker or mapping appears anywhere and that every request is a same-origin GET for a static file (no POSTs, no `/api/*`, no Cloudflare Insights). CI also fails if the bundle contains any analytics strings. Details in [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 
 Detection is best-effort. It will miss novel token formats, secrets split across lines, and most names and addresses. Always read the safe text before you paste.
 
@@ -37,14 +37,13 @@ npm run dev        # http://localhost:5173 (dev server: CSP not applied; Vite in
 | Script | What it does |
 |---|---|
 | `npm run build` | Typecheck + production build to `dist/` (emits `_headers` and `sw.js`) |
-| `npm test` | Vitest: unit, ReDoS, redaction, storage-spy, analytics, docs-drift and eval |
+| `npm test` | Vitest: unit, ReDoS, redaction, storage-spy, docs-drift and eval |
 | `npm run test:eval` | Precision/recall per detector; fails below the gates; writes `test-results/eval.md` |
-| `npm run test:e2e` | Playwright against two production builds served with the real `_headers` |
-| `npm run check:bundle` | No third-party hosts, strict CSP, no inline script/style, gzip size budget |
+| `npm run test:e2e` | Playwright against the production build served with the real `_headers` |
+| `npm run check:bundle` | No third-party hosts, no analytics strings, strict CSP, no inline script/style, gzip size budget |
 | `npm run check` | All of the above |
 | `npm run docs:detectors` | Regenerates `docs/DETECTORS.md` and `docs/EVAL.md` |
 | `npm run preview:cf` | Build and run in the real Workers runtime (`wrangler dev`) |
-| `npm run analytics:report` | Owner-only report from Analytics Engine (needs `.env.local`, see `.env.example`) |
 
 ## Quality
 
@@ -62,10 +61,8 @@ The eval corpus was written alongside the rules, so treat the numbers as a regre
 Not deployed by this repo's tooling automatically. When you're ready:
 
 1. `npx wrangler login`, then `npm run deploy` (or connect the repo in **Workers & Pages → Create → Import a repository** with build command `npm run build` and deploy command `npx wrangler deploy`).
-2. **Optional analytics:** in **Workers & Pages → promptr → Settings → Bindings**, confirm the Analytics Engine binding `EVENTS` → dataset `promptr_events` (declared in `wrangler.jsonc`). Set build variable `VITE_ANALYTICS_ENABLED=true`.
-3. **Optional Web Analytics:** create a site in **Analytics & Logs → Web Analytics** with *manual* setup, copy the 32-hex token into build variable `VITE_CF_BEACON_TOKEN`. Don't also enable automatic setup.
-4. **Report:** create an API token with only *Account → Account Analytics → Read*; put `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in `.env.local`; run `npm run analytics:report -- --days 30`.
-5. Add a custom domain if you have one. Consider HSTS preload only once you're sure every subdomain serves HTTPS.
+2. The deployment is static assets only (no Worker script, no bindings, no build variables). **Don't enable Cloudflare Web Analytics** for it: Cloudflare can inject its beacon automatically, which would break the no-analytics promise (the CSP would also block it).
+3. Add a custom domain if you have one. Consider HSTS preload only once you're sure every subdomain serves HTTPS.
 
 ## Adding a detector
 
@@ -80,11 +77,9 @@ src/detect/     rule registry, validators, engine, overlap resolution, ReDoS lin
 src/redact/     placeholders, masking, fake values, restore, session
 src/state/      settings (persist non-sensitive subset only), lifecycle wipes, useRedactor hook
 src/ui/         React components and CSS (no UI kit)
-src/analytics/  schema, bucketing, track (isolated from content code)
-worker/         /api/event sink → Workers Analytics Engine
 test/eval/      labelled corpus + precision/recall gates
 e2e/            Playwright: flow, privacy, XSS, headers, a11y, screenshots
-docs/           PRD, threat model, detectors, eval, plan
+docs/           privacy, PRD, threat model, detectors, eval, plan
 ```
 
 ## Roadmap
